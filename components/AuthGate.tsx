@@ -22,11 +22,12 @@ function ConfigNotice() {
         <p className="mt-2">
           Isi file <code className="rounded bg-amber-100 px-1">.env.local</code> di root project
           dengan nilai dari dashboard Supabase (Project Settings → API), lalu jalankan ulang
-          <code className="rounded bg-amber-100 px-1"> npm run dev</code>:
+          <code className="rounded bg-amber-100 px-1"> npm run dev</code> (atau
+          <code className="rounded bg-amber-100 px-1"> npm run build</code> untuk produksi):
         </p>
         <pre className="mt-3 overflow-x-auto rounded-lg bg-amber-900/90 p-3 text-xs text-amber-50">
-{`NEXT_PUBLIC_SUPABASE_URL=https://txpnljqcarbhaatsbypa.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_PCbZxzvy1ryb8l_h_8FO_Q_QgN-Asp5`}
+{`NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable-key>`}
         </pre>
       </div>
     </Centered>

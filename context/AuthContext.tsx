@@ -61,7 +61,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       signUp: async (email, password) => {
         if (!supabase) return { error: "Supabase belum dikonfigurasi." };
-        const { data, error } = await supabase.auth.signUp({ email, password });
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          // Link konfirmasi di email kembali ke domain yang sedang dipakai
+          // (localhost saat dev, domain asli saat produksi). Alamat ini harus
+          // terdaftar di Supabase → Authentication → URL Configuration.
+          options: { emailRedirectTo: window.location.origin },
+        });
         if (error) return { error: error.message };
         // Bila konfirmasi email aktif, user belum punya session.
         if (data.user && !data.session) {
