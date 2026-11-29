@@ -8,6 +8,7 @@ import { isSupabaseConfigured } from "@/lib/supabase";
 import { DEMO_MODE } from "@/lib/demo";
 import { BrandMark } from "@/components/AppShell";
 import { Notice, inputClass } from "@/components/ui";
+import { ThemeIconButton } from "@/components/ThemeToggle";
 
 function Centered({ children }: { children: ReactNode }) {
   return (
@@ -41,8 +42,8 @@ function LoadingScreen() {
   return (
     <div className="grid min-h-screen place-items-center" role="status" aria-label="Memuat">
       <div className="flex flex-col items-center gap-4">
-        <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-indigo-200 border-t-indigo-600" />
-        <p className="text-sm font-medium text-slate-400">Memuat…</p>
+        <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-indigo-200 border-t-indigo-600 dark:border-indigo-500/25 dark:border-t-indigo-400" />
+        <p className="text-sm font-medium text-faint">Memuat…</p>
       </div>
     </div>
   );
@@ -125,12 +126,18 @@ function LoginScreen() {
       </aside>
 
       {/* Form */}
-      <div className="flex min-h-screen flex-col lg:justify-center">
+      <div className="relative flex min-h-screen flex-col lg:justify-center">
+        <div className="absolute right-6 top-6 hidden lg:block">
+          <ThemeIconButton />
+        </div>
         {/* Header HP */}
         <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-700 px-6 pb-20 pt-10 text-white lg:hidden">
           <Decorations />
           <div className="relative">
-            <BrandMark light />
+            <div className="flex items-center justify-between">
+              <BrandMark light />
+              <ThemeIconButton onGradient />
+            </div>
             <h1 className="mt-8 text-[1.7rem] font-bold leading-tight tracking-tight">
               {signin ? "Selamat datang kembali 👋" : "Buat akun baru"}
             </h1>
@@ -143,19 +150,19 @@ function LoginScreen() {
         <div className="relative -mt-12 flex-1 px-4 pb-10 lg:mt-0 lg:flex-none lg:px-12">
           <div className="mx-auto w-full max-w-md">
             <div className="mb-8 hidden lg:block">
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-3xl font-bold tracking-tight text-ink">
                 {signin ? "Selamat datang kembali 👋" : "Buat akun baru"}
               </h1>
-              <p className="mt-2 text-slate-500">
+              <p className="mt-2 text-muted">
                 {signin ? "Masuk untuk melihat keuanganmu." : "Mulai catat keuanganmu hari ini."}
               </p>
             </div>
 
             <form
               onSubmit={handleSubmit}
-              className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-8"
+              className="rounded-3xl border border-line/80 bg-card p-5 shadow-xl shadow-slate-900/5 sm:p-8"
             >
-              <div role="tablist" aria-label="Pilih aksi" className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+              <div role="tablist" aria-label="Pilih aksi" className="grid grid-cols-2 gap-1 rounded-xl bg-subtle-2 p-1">
                 {(
                   [
                     ["signin", "Masuk"],
@@ -169,7 +176,7 @@ function LoginScreen() {
                     aria-selected={mode === value}
                     onClick={() => switchMode(value)}
                     className={`rounded-lg py-2.5 text-sm font-semibold transition ${
-                      mode === value ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                      mode === value ? "bg-raised text-ink shadow-sm" : "text-muted hover:text-ink-2"
                     }`}
                   >
                     {label}
@@ -177,7 +184,7 @@ function LoginScreen() {
                 ))}
               </div>
 
-              <label htmlFor="email" className="mt-6 block text-sm font-semibold text-slate-700">
+              <label htmlFor="email" className="mt-6 block text-sm font-semibold text-ink-2">
                 Email
               </label>
               <input
@@ -191,7 +198,7 @@ function LoginScreen() {
                 className={`mt-1.5 h-12 ${inputClass}`}
               />
 
-              <label htmlFor="password" className="mt-4 block text-sm font-semibold text-slate-700">
+              <label htmlFor="password" className="mt-4 block text-sm font-semibold text-ink-2">
                 Password
               </label>
               <div className="relative mt-1.5">
@@ -208,7 +215,7 @@ function LoginScreen() {
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-pressed={showPassword}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-subtle-2 hover:text-ink-2"
                 >
                   {showPassword ? "Sembunyi" : "Lihat"}
                 </button>
@@ -229,12 +236,12 @@ function LoginScreen() {
                 {busy ? "Memproses…" : signin ? "Masuk" : "Daftar"}
               </button>
 
-              <p className="mt-5 text-center text-sm text-slate-500">
+              <p className="mt-5 text-center text-sm text-muted">
                 {signin ? "Belum punya akun?" : "Sudah punya akun?"}{" "}
                 <button
                   type="button"
                   onClick={() => switchMode(signin ? "signup" : "signin")}
-                  className="font-semibold text-indigo-600 hover:text-indigo-700"
+                  className="font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300"
                 >
                   {signin ? "Daftar di sini" : "Masuk di sini"}
                 </button>

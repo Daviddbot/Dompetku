@@ -38,12 +38,15 @@ export function BalanceHero({
   incomeCount,
   expenseCount,
   periodLabel,
+  overall,
 }: {
   income: number;
   expense: number;
   incomeCount: number;
   expenseCount: number;
   periodLabel: string;
+  /** Saldo seluruh waktu, ditampilkan kecil bila kartu sedang menampilkan satu bulan. */
+  overall?: number;
 }) {
   const balance = income - expense;
 
@@ -67,6 +70,11 @@ export function BalanceHero({
         <p className="mt-1 text-xs text-indigo-200">
           {balance < 0 ? "Pengeluaran melebihi pemasukan" : "Sisa dana pada periode ini"}
         </p>
+        {overall !== undefined && (
+          <p className="mt-3 inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-indigo-50 ring-1 ring-white/15">
+            Saldo keseluruhan: <span className="ml-1 font-bold tabular-nums">{formatRupiah(overall)}</span>
+          </p>
+        )}
 
         <div className="mt-5 grid grid-cols-2 gap-3 sm:max-w-xl">
           <Mini label="Pemasukan" value={income} count={incomeCount} kind="in" />

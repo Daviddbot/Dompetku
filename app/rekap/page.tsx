@@ -8,11 +8,10 @@ import { TransactionTable } from "@/components/TransactionTable";
 import { PageHeader, inputClass } from "@/components/ui";
 import { downloadCsv } from "@/lib/export";
 import { formatMonthLabel, formatRupiah, monthKey, todayISO } from "@/lib/format";
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, type TransactionType } from "@/lib/types";
+import type { TransactionType } from "@/lib/types";
+import { useCategories } from "@/context/CategoriesContext";
 
 type TypeFilter = "all" | TransactionType;
-
-const ALL_CATEGORIES = [...new Set([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES])];
 
 const TYPE_OPTIONS: { value: TypeFilter; label: string }[] = [
   { value: "all", label: "Semua" },
@@ -32,10 +31,10 @@ function SummaryTile({
   className?: string;
 }) {
   const color =
-    tone === "in" ? "text-emerald-600" : tone === "out" ? "text-rose-600" : value < 0 ? "text-rose-600" : "text-slate-900";
+    tone === "in" ? "text-emerald-600 dark:text-emerald-400" : tone === "out" ? "text-rose-600 dark:text-rose-400" : value < 0 ? "text-rose-600 dark:text-rose-400" : "text-ink";
   return (
-    <div className={`rounded-2xl border border-slate-200/80 bg-white p-4 ${className}`}>
-      <p className="text-xs font-medium text-slate-500">{label}</p>
+    <div className={`rounded-2xl border border-line/80 bg-card p-4 ${className}`}>
+      <p className="text-xs font-medium text-muted">{label}</p>
       <p className={`mt-1 text-base font-bold tabular-nums sm:text-lg ${color}`}>{formatRupiah(value)}</p>
     </div>
   );
@@ -43,6 +42,7 @@ function SummaryTile({
 
 export default function RekapPage() {
   const { transactions, deleteTransaction, loaded } = useFinance();
+  const { allCategories } = useCategories();
 
   const [type, setType] = useState<TypeFilter>("all");
   const [category, setCategory] = useState("all");
@@ -99,7 +99,7 @@ export default function RekapPage() {
     downloadCsv(`rekap-keuangan-${todayISO()}.csv`, filtered);
   };
 
-  const labelClass = "text-xs font-semibold text-slate-500";
+  const labelClass = "text-xs font-semibold text-muted";
 
   return (
     <div className="space-y-6 sm:space-y-7">
@@ -112,7 +112,7 @@ export default function RekapPage() {
             type="button"
             onClick={handleExport}
             disabled={filtered.length === 0}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-line-strong disabled:shadow-none sm:w-auto"
           >
             <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden>
               <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -123,11 +123,11 @@ export default function RekapPage() {
       />
 
       {/* Pencarian + filter */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
+      <section className="rounded-2xl border border-line/80 bg-card p-4 sm:p-5">
         <div className="flex gap-2">
           <label className="relative flex-1">
             <span className="sr-only">Cari keterangan atau kategori</span>
-            <svg viewBox="0 0 24 24" fill="none" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden>
+            <svg viewBox="0 0 24 24" fill="none" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden>
               <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
               <path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
@@ -145,7 +145,7 @@ export default function RekapPage() {
             aria-expanded={filtersOpen}
             aria-controls="filter-panel"
             className={`relative inline-flex shrink-0 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition lg:hidden ${
-              filtersOpen ? "border-indigo-500 bg-indigo-50 text-indigo-700" : "border-slate-200 text-slate-600"
+              filtersOpen ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300" : "border-line text-ink-3"
             }`}
           >
             <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden>
@@ -163,7 +163,7 @@ export default function RekapPage() {
         <div id="filter-panel" className={`${filtersOpen ? "block" : "hidden"} mt-4 space-y-4 lg:block`}>
           <div>
             <p className={labelClass}>Jenis</p>
-            <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 sm:inline-grid">
+            <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-xl bg-subtle-2 p-1 sm:inline-grid">
               {TYPE_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
@@ -171,7 +171,7 @@ export default function RekapPage() {
                   aria-pressed={type === opt.value}
                   onClick={() => setType(opt.value)}
                   className={`rounded-lg px-3 py-2 text-xs font-semibold transition sm:px-4 sm:text-sm ${
-                    type === opt.value ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                    type === opt.value ? "bg-raised text-ink shadow-sm" : "text-muted hover:text-ink-2"
                   }`}
                 >
                   {opt.label}
@@ -187,7 +187,7 @@ export default function RekapPage() {
               </label>
               <select id="f-category" value={category} onChange={(e) => setCategory(e.target.value)} className={`mt-1.5 ${inputClass}`}>
                 <option value="all">Semua kategori</option>
-                {ALL_CATEGORIES.map((c) => (
+                {allCategories.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
@@ -222,7 +222,7 @@ export default function RekapPage() {
           </div>
 
           <div className="flex justify-end">
-            <button type="button" onClick={resetFilters} className="text-sm font-semibold text-slate-500 hover:text-slate-700">
+            <button type="button" onClick={resetFilters} className="text-sm font-semibold text-muted hover:text-ink-2">
               Reset filter
             </button>
           </div>
@@ -238,8 +238,8 @@ export default function RekapPage() {
 
       {/* Daftar */}
       <section className="space-y-3">
-        <p className="text-sm text-slate-500">
-          Menampilkan <span className="font-semibold text-slate-700">{filtered.length}</span> transaksi
+        <p className="text-sm text-muted">
+          Menampilkan <span className="font-semibold text-ink-2">{filtered.length}</span> transaksi
         </p>
         {loaded ? (
           <TransactionTable
@@ -248,7 +248,7 @@ export default function RekapPage() {
             emptyText="Tidak ada transaksi yang cocok dengan filter."
           />
         ) : (
-          <div className="h-40 animate-pulse rounded-2xl bg-slate-200/70" />
+          <div className="h-40 animate-pulse rounded-2xl bg-line/70" />
         )}
       </section>
     </div>

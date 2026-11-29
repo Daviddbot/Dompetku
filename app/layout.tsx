@@ -4,7 +4,9 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { AuthGate } from "@/components/AuthGate";
 import { FinanceProvider } from "@/context/FinanceContext";
+import { CategoriesProvider } from "@/context/CategoriesContext";
 import { AppShell } from "@/components/AppShell";
+import { themeInitScript } from "@/lib/theme-script";
 
 // Font diunduh saat build lalu ikut di folder out/, jadi tidak memanggil
 // Google Fonts dari browser pengunjung.
@@ -35,12 +37,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${jakarta.variable} h-full antialiased`}>
+    // suppressHydrationWarning: class "dark" dipasang skrip tema sebelum React aktif.
+    <html lang="id" className={`${jakarta.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-full">
         <AuthProvider>
           <AuthGate>
             <FinanceProvider>
-              <AppShell>{children}</AppShell>
+              <CategoriesProvider>
+                <AppShell>{children}</AppShell>
+              </CategoriesProvider>
             </FinanceProvider>
           </AuthGate>
         </AuthProvider>

@@ -1,13 +1,14 @@
 "use client";
 
 // Kerangka layout: sidebar di desktop; header ringkas + navigasi bawah
-// (dengan tombol tambah di tengah) + lembar akun di HP.
+// (dengan tombol tambah di tengah) di HP. Menu tambahan HP ada di /lainnya.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Avatar } from "@/components/ui";
+import { ThemeIconButton, ThemeSwitcher } from "@/components/ThemeToggle";
 
 type IconProps = { className?: string };
 
@@ -40,14 +41,29 @@ const ReportIcon = ({ className = "h-5 w-5" }: IconProps) => (
   </svg>
 );
 
-const UserIcon = ({ className = "h-5 w-5" }: IconProps) => (
+const TargetIcon = ({ className = "h-5 w-5" }: IconProps) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-    <circle cx="12" cy="8.5" r="4" stroke="currentColor" strokeWidth="1.8" />
-    <path d="M4.5 20c1.4-3.5 4.2-5.2 7.5-5.2s6.1 1.7 7.5 5.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
+    <circle cx="12" cy="12" r="4.5" stroke="currentColor" strokeWidth="1.8" />
+    <circle cx="12" cy="12" r="1" fill="currentColor" />
   </svg>
 );
 
-const LogoutIcon = ({ className = "h-5 w-5" }: IconProps) => (
+const HandshakeIcon = ({ className = "h-5 w-5" }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+    <path d="M8 13.5 10.5 16a1.6 1.6 0 0 0 2.3 0l4.7-4.7M3 11l3-3 4 1 2-2h3l6 4-3 3M3 11l5 5M21 11l-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const MoreIcon = ({ className = "h-5 w-5" }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+    <circle cx="5.5" cy="12" r="1.6" fill="currentColor" />
+    <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+    <circle cx="18.5" cy="12" r="1.6" fill="currentColor" />
+  </svg>
+);
+
+export const LogoutIcon = ({ className = "h-5 w-5" }: IconProps) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
     <path d="M15 12H4m0 0 3.5-3.5M4 12l3.5 3.5M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
@@ -60,7 +76,12 @@ const NAV: NavItem[] = [
   { href: "/transaksi", label: "Tambah Transaksi", short: "Tambah", Icon: PlusIcon },
   { href: "/kategori", label: "Kategori", short: "Kategori", Icon: GridIcon },
   { href: "/rekap", label: "Rekap & Export", short: "Rekap", Icon: ReportIcon },
+  { href: "/tabungan", label: "Target Tabungan", short: "Tabungan", Icon: TargetIcon },
+  { href: "/utang", label: "Utang & Piutang", short: "Utang", Icon: HandshakeIcon },
 ];
+
+// Halaman yang dibuka lewat tab "Lainnya" di HP.
+const MORE_PATHS = ["/lainnya", "/tabungan", "/utang"];
 
 // trailingSlash: true membuat path bisa berakhiran "/" (mis. "/rekap/").
 function useActivePath(): string {
@@ -82,10 +103,10 @@ export function BrandMark({ light = false }: { light?: boolean }) {
         </svg>
       </span>
       <span className="leading-tight">
-        <span className={`block text-[15px] font-bold tracking-tight ${light ? "text-white" : "text-slate-900"}`}>
+        <span className={`block text-[15px] font-bold tracking-tight ${light ? "text-white" : "text-ink"}`}>
           DompetKu
         </span>
-        <span className={`block text-[11px] font-medium ${light ? "text-indigo-100" : "text-slate-400"}`}>
+        <span className={`block text-[11px] font-medium ${light ? "text-indigo-100" : "text-faint"}`}>
           Keuangan Pribadi
         </span>
       </span>
@@ -98,12 +119,12 @@ function Sidebar() {
   const { user, signOut } = useAuth();
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white px-4 py-6 lg:flex xl:w-72">
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line/80 bg-card px-4 py-6 lg:flex xl:w-72">
       <div className="px-2">
         <BrandMark />
       </div>
 
-      <p className="mt-9 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Menu</p>
+      <p className="mt-9 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">Menu</p>
       <nav className="mt-2 flex flex-col gap-1" aria-label="Navigasi utama">
         {NAV.map(({ href, label, Icon }) => {
           const isActive = active === href;
@@ -113,11 +134,11 @@ function Sidebar() {
               href={href}
               aria-current={isActive ? "page" : undefined}
               className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
-                isActive ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                isActive ? "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300" : "text-ink-3 hover:bg-subtle hover:text-ink"
               }`}
             >
               <Icon
-                className={`h-5 w-5 ${isActive ? "text-indigo-600" : "text-slate-400 group-hover:text-slate-500"}`}
+                className={`h-5 w-5 ${isActive ? "text-indigo-600 dark:text-indigo-400" : "text-faint group-hover:text-muted"}`}
               />
               {label}
             </Link>
@@ -125,22 +146,28 @@ function Sidebar() {
         })}
       </nav>
 
-      <div className="mt-auto rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3">
+      <div className="mt-auto space-y-3">
+        <div className="px-1">
+          <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">Tampilan</p>
+          <ThemeSwitcher />
+        </div>
+        <div className="rounded-2xl border border-line/80 bg-subtle/60 p-3">
         <div className="flex items-center gap-3">
           <Avatar email={user?.email} />
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] text-slate-400">Masuk sebagai</p>
-            <p className="truncate text-sm font-semibold text-slate-700">{user?.email ?? "-"}</p>
+            <p className="text-[11px] text-faint">Masuk sebagai</p>
+            <p className="truncate text-sm font-semibold text-ink-2">{user?.email ?? "-"}</p>
           </div>
           <button
             type="button"
             onClick={() => signOut()}
             aria-label="Keluar"
             title="Keluar"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-faint transition hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400"
           >
             <LogoutIcon className="h-[18px] w-[18px]" />
           </button>
+        </div>
         </div>
       </div>
     </aside>
@@ -149,12 +176,15 @@ function Sidebar() {
 
 function MobileHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-md lg:hidden">
+    <header className="sticky top-0 z-30 border-b border-line/70 bg-card/85 backdrop-blur-md lg:hidden">
       <div className="flex h-14 items-center justify-between px-4">
         <BrandMark />
-        <p className="text-xs font-medium text-slate-400" suppressHydrationWarning>
-          {new Intl.DateTimeFormat("id-ID", { weekday: "short", day: "numeric", month: "short" }).format(new Date())}
-        </p>
+        <div className="flex items-center gap-3">
+          <p className="text-xs font-medium text-faint" suppressHydrationWarning>
+            {new Intl.DateTimeFormat("id-ID", { weekday: "short", day: "numeric", month: "short" }).format(new Date())}
+          </p>
+          <ThemeIconButton />
+        </div>
       </div>
     </header>
   );
@@ -170,7 +200,7 @@ function NavTab({ href, active }: { href: string; active: string }) {
       href={href}
       aria-current={isActive ? "page" : undefined}
       className={`flex flex-1 flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold transition ${
-        isActive ? "text-indigo-600" : "text-slate-400 active:text-slate-600"
+        isActive ? "text-indigo-600 dark:text-indigo-400" : "text-faint active:text-ink-3"
       }`}
     >
       <Icon className="h-[22px] w-[22px]" />
@@ -179,13 +209,14 @@ function NavTab({ href, active }: { href: string; active: string }) {
   );
 }
 
-function BottomNav({ onAccount }: { onAccount: () => void }) {
+function BottomNav() {
   const active = useActivePath();
+  const moreActive = MORE_PATHS.includes(active);
 
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 pb-safe backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-line/80 bg-card/95 pb-safe backdrop-blur-md lg:hidden"
     >
       <div className="mx-auto flex max-w-md items-end px-2">
         <NavTab href="/" active={active} />
@@ -195,78 +226,28 @@ function BottomNav({ onAccount }: { onAccount: () => void }) {
             href="/transaksi"
             aria-label="Tambah transaksi"
             aria-current={active === "/transaksi" ? "page" : undefined}
-            className="-mt-5 mb-1.5 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-lg shadow-indigo-600/40 ring-4 ring-white transition active:scale-95"
+            className="-mt-5 mb-1.5 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-lg shadow-indigo-600/40 ring-4 ring-card transition active:scale-95"
           >
             <PlusIcon className="h-6 w-6" />
           </Link>
         </div>
         <NavTab href="/rekap" active={active} />
-        <button
-          type="button"
-          onClick={onAccount}
-          className="flex flex-1 flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold text-slate-400 transition active:text-slate-600"
+        <Link
+          href="/lainnya"
+          aria-current={active === "/lainnya" ? "page" : undefined}
+          className={`flex flex-1 flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold transition ${
+            moreActive ? "text-indigo-600 dark:text-indigo-400" : "text-faint active:text-ink-3"
+          }`}
         >
-          <UserIcon className="h-[22px] w-[22px]" />
-          Akun
-        </button>
+          <MoreIcon className="h-[22px] w-[22px]" />
+          Lainnya
+        </Link>
       </div>
     </nav>
   );
 }
 
-function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { user, signOut } = useAuth();
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
-  return (
-    <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Akun">
-      <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" onClick={onClose} />
-      <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-white pb-safe shadow-2xl">
-        <div className="px-5 pb-5 pt-3">
-          <div className="mx-auto h-1.5 w-10 rounded-full bg-slate-200" />
-          <div className="mt-5 flex items-center gap-3">
-            <Avatar email={user?.email} size="lg" />
-            <div className="min-w-0">
-              <p className="text-xs text-slate-400">Masuk sebagai</p>
-              <p className="truncate font-semibold text-slate-800">{user?.email ?? "-"}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              signOut();
-            }}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-rose-50 px-4 py-3.5 text-sm font-semibold text-rose-600 transition active:bg-rose-100"
-          >
-            <LogoutIcon className="h-[18px] w-[18px]" />
-            Keluar
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="mt-2 w-full rounded-xl px-4 py-3 text-sm font-semibold text-slate-500 active:bg-slate-50"
-          >
-            Tutup
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function AppShell({ children }: { children: ReactNode }) {
-  const [accountOpen, setAccountOpen] = useState(false);
-  const closeAccount = useCallback(() => setAccountOpen(false), []);
-
   return (
     <div className="min-h-screen lg:flex">
       <Sidebar />
@@ -276,8 +257,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>
-      <BottomNav onAccount={() => setAccountOpen(true)} />
-      <AccountSheet open={accountOpen} onClose={closeAccount} />
+      <BottomNav />
     </div>
   );
 }

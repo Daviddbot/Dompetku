@@ -1,13 +1,72 @@
 @import "tailwindcss";
 
+/* Mode gelap aktif bila <html> punya class "dark" (diatur oleh pilihan tema). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Token warna netral. Komponen memakai nama token (bg-card, text-ink,
+ * border-line, ...) sehingga cukup nilai di bawah ini yang berganti saat
+ * mode gelap — tidak perlu menulis dark: di setiap elemen.
+ */
 :root {
-  --background: #f5f6fa;
-  --foreground: #0f172a;
+  --canvas: #f5f6fa; /* latar halaman */
+  --card: #ffffff; /* permukaan kartu, input, header */
+  --raised: #ffffff; /* tombol aktif di dalam segmented control */
+  --ink: #0f172a; /* teks utama */
+  --ink-2: #334155; /* teks sekunder */
+  --ink-3: #475569;
+  --muted: #64748b; /* teks keterangan */
+  --faint: #94a3b8; /* teks/ikon samar */
+  --faint-2: #cbd5e1;
+  --line: #e2e8f0; /* garis tepi, track progress */
+  --line-soft: #f1f5f9; /* pemisah antar baris */
+  --line-strong: #cbd5e1;
+  --subtle: #f8fafc; /* latar lembut (hover, kotak info) */
+  --subtle-2: #f1f5f9; /* latar segmented control */
+  --scrollbar: #cbd5e1;
+  --scrollbar-hover: #94a3b8;
+
+  --background: var(--canvas);
+  --foreground: var(--ink);
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #0a0f1c;
+  --card: #111a2c;
+  --raised: #24314a;
+  --ink: #f1f5f9;
+  --ink-2: #d5dde8;
+  --ink-3: #b4bfcd;
+  --muted: #8b98ab;
+  --faint: #64748b;
+  --faint-2: #475569;
+  --line: #233049;
+  --line-soft: #1a2539;
+  --line-strong: #33425e;
+  --subtle: #152035;
+  --subtle-2: #1a2539;
+  --scrollbar: #33425e;
+  --scrollbar-hover: #475569;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-faint-2: var(--faint-2);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  --color-subtle: var(--subtle);
+  --color-subtle-2: var(--subtle-2);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
 }
@@ -41,6 +100,7 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  transition: background-color 0.2s ease;
 }
 
 /* Input tanggal di iOS punya tinggi berbeda; samakan dengan input lain. */
@@ -54,9 +114,9 @@ input[type="date"] {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--scrollbar);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--scrollbar-hover);
 }
