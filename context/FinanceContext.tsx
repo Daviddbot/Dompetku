@@ -14,6 +14,8 @@ import {
 import type { Transaction } from "@/lib/types";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
+import { DEMO_MODE } from "@/lib/demo";
+import { sampleTransactions } from "@/lib/sample-data";
 
 type NewTransaction = Omit<Transaction, "id" | "createdAt">;
 
@@ -57,8 +59,10 @@ const sortByDate = (list: Transaction[]): Transaction[] =>
 
 export function FinanceProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [transactions, setTransactions] = useState<Transaction[]>(() =>
+    DEMO_MODE ? sortByDate(sampleTransactions()) : [],
+  );
+  const [loaded, setLoaded] = useState(DEMO_MODE);
   const [error, setError] = useState("");
 
   // Ambil semua transaksi milik user saat login / berubah.
@@ -66,7 +70,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     let active = true;
 
     async function load() {
-      if (!supabase || !user) return;
+      if (DEMO_MODE || !supabase || !user) return;
       setLoaded(false);
       setError("");
 
@@ -93,6 +97,11 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
 
   const addTransaction = useCallback(
     async (data: NewTransaction) => {
+      if (DEMO_MODE) {
+        const demo: Transaction = { ...data, id: `demo-${Date.now()}`, createdAt: Date.now() };
+        setTransactions((prev) => sortByDate([demo, ...prev]));
+        return {};
+      }
       if (!supabase || !user) return { error: "Belum login." };
 
       const { data: inserted, error } = await supabase
@@ -117,6 +126,10 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   );
 
   const deleteTransaction = useCallback(async (id: string) => {
+    if (DEMO_MODE) {
+      setTransactions((prev) => prev.filter((t) => t.id !== id));
+      return;
+    }
     if (!supabase) return;
     const { error } = await supabase.from("transactions").delete().eq("id", id);
     if (!error) {

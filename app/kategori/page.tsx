@@ -5,7 +5,8 @@
 import { useMemo, useState } from "react";
 import { useFinance } from "@/context/FinanceContext";
 import { TransactionTable } from "@/components/TransactionTable";
-import { EXPENSE_CATEGORIES, categoryColor } from "@/lib/types";
+import { CategoryAvatar, PageHeader, PageSkeleton, PeriodSelect } from "@/components/ui";
+import { EXPENSE_CATEGORIES, categoryColor, categoryIcon } from "@/lib/types";
 import { formatMonthLabel, formatRupiah, monthKey } from "@/lib/format";
 
 export default function KategoriPage() {
@@ -47,51 +48,42 @@ export default function KategoriPage() {
 
   const maxTotal = Math.max(...groups.map((g) => g.total), 1);
   const periodLabel = period === "all" ? "Semua waktu" : formatMonthLabel(period);
+  const top = groups[0]?.total > 0 ? groups[0] : null;
 
   const toggle = (name: string) => setExpanded((cur) => (cur === name ? null : name));
 
-  if (!loaded) {
-    return <p className="py-20 text-center text-sm text-slate-400">Memuat data…</p>;
-  }
+  if (!loaded) return <PageSkeleton />;
 
   return (
-    <div className="space-y-7">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-indigo-600">Analisis</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Pengeluaran per Kategori
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Rekap pengeluaran dikelompokkan per kategori — periode: {periodLabel}
-          </p>
-        </div>
-        <select
-          value={period}
-          onChange={(e) => setPeriod(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
-        >
-          <option value="all">Semua waktu</option>
-          {months.map((m) => (
-            <option key={m} value={m}>
-              {formatMonthLabel(m)}
-            </option>
-          ))}
-        </select>
-      </div>
+    <div className="space-y-6 sm:space-y-7">
+      <PageHeader
+        eyebrow="Analisis"
+        title="Pengeluaran per Kategori"
+        description={`Periode: ${periodLabel}`}
+        actions={<PeriodSelect value={period} onChange={setPeriod} months={months} />}
+      />
 
       {/* Ringkasan */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-sm text-slate-500">Total Pengeluaran</p>
-            <p className="mt-0.5 text-2xl font-bold text-rose-600">{formatRupiah(totalExpense)}</p>
-          </div>
-          <div className="sm:text-right">
-            <p className="text-sm text-slate-500">Jumlah Transaksi</p>
-            <p className="mt-0.5 text-2xl font-bold text-slate-900">{expenses.length}</p>
-          </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="col-span-2 rounded-2xl border border-slate-200/80 bg-white p-4 sm:col-span-1">
+          <p className="text-xs font-medium text-slate-500">Total Pengeluaran</p>
+          <p className="mt-1 text-xl font-bold tabular-nums text-rose-600 sm:text-2xl">{formatRupiah(totalExpense)}</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4">
+          <p className="text-xs font-medium text-slate-500">Jumlah Transaksi</p>
+          <p className="mt-1 text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">{expenses.length}</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4">
+          <p className="text-xs font-medium text-slate-500">Terbesar</p>
+          <p className="mt-1.5 truncate text-base font-bold text-slate-900 sm:mt-1 sm:text-2xl">
+            {top ? (
+              <>
+                <span aria-hidden>{categoryIcon(top.name)}</span> {top.name}
+              </>
+            ) : (
+              "-"
+            )}
+          </p>
         </div>
       </div>
 
@@ -104,26 +96,22 @@ export default function KategoriPage() {
           const empty = g.count === 0;
 
           return (
-            <div key={g.name} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div key={g.name} className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
               <button
                 type="button"
                 onClick={() => !empty && toggle(g.name)}
-                aria-expanded={isOpen}
-                className={`flex w-full items-center gap-4 p-4 text-left transition ${
-                  empty ? "cursor-default opacity-60" : "hover:bg-slate-50"
+                aria-expanded={empty ? undefined : isOpen}
+                disabled={empty}
+                className={`flex w-full items-center gap-3 p-4 text-left transition sm:gap-4 ${
+                  empty ? "cursor-default opacity-55" : "hover:bg-slate-50 active:bg-slate-50"
                 }`}
               >
-                <span
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
-                  style={{ backgroundColor: `${color}1a` }}
-                >
-                  <span className="h-3.5 w-3.5 rounded-full" style={{ backgroundColor: color }} />
-                </span>
+                <CategoryAvatar category={g.name} size="lg" />
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="font-semibold text-slate-800">{g.name}</p>
-                    <p className="font-bold text-slate-900">{formatRupiah(g.total)}</p>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="truncate font-semibold text-slate-800">{g.name}</p>
+                    <p className="shrink-0 font-bold tabular-nums text-slate-900">{formatRupiah(g.total)}</p>
                   </div>
                   <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
                     <div
@@ -141,9 +129,8 @@ export default function KategoriPage() {
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
-                    className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
+                    aria-hidden
+                    className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
                   >
                     <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -151,7 +138,7 @@ export default function KategoriPage() {
               </button>
 
               {isOpen && !empty && (
-                <div className="border-t border-slate-100 bg-slate-50/50 p-4">
+                <div className="border-t border-slate-100 bg-slate-50/60 p-3 sm:p-4">
                   <TransactionTable rows={g.items} onDelete={deleteTransaction} />
                 </div>
               )}

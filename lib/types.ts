@@ -53,5 +53,25 @@ export const CATEGORY_COLORS: Record<string, string> = {
 export const categoryColor = (name: string): string =>
   CATEGORY_COLORS[name] ?? "#94a3b8";
 
+// Ikon (emoji) per kategori agar daftar transaksi mudah dikenali sekilas.
+export const CATEGORY_ICONS: Record<string, string> = {
+  // pengeluaran
+  Belanja: "🛍️",
+  Makan: "🍜",
+  Kebutuhan: "🏠",
+  Transportasi: "🛵",
+  Transfer: "💸",
+  Pendidikan: "🎓",
+  Langganan: "📺",
+  Lainnya: "📦",
+  // pemasukan
+  Gaji: "💼",
+  Usaha: "🏪",
+  Bonus: "🎁",
+  Investasi: "📈",
+};
+
+export const categoryIcon = (name: string): string => CATEGORY_ICONS[name] ?? "📦";
+
 export const categoriesFor = (type: TransactionType): readonly string[] =>
   type === "pemasukan" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;

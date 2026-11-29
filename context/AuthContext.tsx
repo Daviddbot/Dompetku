@@ -12,6 +12,7 @@ import {
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { DEMO_MODE, DEMO_USER } from "@/lib/demo";
 
 type AuthResult = { error?: string; info?: string };
 
@@ -26,14 +27,12 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(DEMO_MODE ? DEMO_USER : null);
+  // Hanya perlu menunggu bila ada session Supabase yang harus dibaca.
+  const [loading, setLoading] = useState(!DEMO_MODE && supabase !== null);
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
+    if (DEMO_MODE || !supabase) return;
 
     // Ambil session yang tersimpan (Supabase menyimpan token di localStorage,
     // lalu sinkron via server — jadi tetap login walau refresh / ganti tab).
@@ -55,6 +54,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       signIn: async (email, password) => {
+        if (DEMO_MODE) {
+          setUser(DEMO_USER);
+          return {};
+        }
         if (!supabase) return { error: "Supabase belum dikonfigurasi." };
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         return error ? { error: error.message } : {};
@@ -77,6 +80,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { info: "Akun berhasil dibuat." };
       },
       signOut: async () => {
+        if (DEMO_MODE) {
+          setUser(null);
+          return;
+        }
         if (supabase) await supabase.auth.signOut();
       },
     }),

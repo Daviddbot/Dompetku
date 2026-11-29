@@ -1,7 +1,7 @@
 // Donut chart pengeluaran per kategori (tanpa library, pakai conic-gradient).
 
 import { categoryColor } from "@/lib/types";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatRupiahCompact } from "@/lib/format";
 
 type Slice = { label: string; value: number };
 
@@ -22,31 +22,32 @@ export function CategoryDonut({ data }: { data: Slice[] }) {
 
   return (
     <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
-      <div className="relative h-44 w-44 shrink-0">
+      <div className="relative h-40 w-40 shrink-0 sm:h-44 sm:w-44">
         <div className="h-full w-full rounded-full" style={{ background: gradient }} />
-        <div className="absolute inset-[20%] grid place-items-center rounded-full bg-white text-center shadow-inner">
+        <div className="absolute inset-[17%] grid place-items-center rounded-full bg-white text-center shadow-[inset_0_2px_8px_rgba(15,23,42,0.06)]">
           <div>
-            <p className="text-xs text-slate-400">Total keluar</p>
-            <p className="px-1 text-sm font-bold text-slate-800">{formatRupiah(total)}</p>
+            <p className="text-[11px] font-medium text-slate-400">Total keluar</p>
+            <p className="mt-0.5 text-base font-bold tabular-nums text-slate-900">
+              {formatRupiahCompact(total)}
+            </p>
           </div>
         </div>
       </div>
 
-      <ul className="w-full space-y-2.5">
+      <ul className="w-full min-w-0 space-y-3">
         {slices.length === 0 && (
-          <li className="text-sm text-slate-400">Belum ada pengeluaran pada periode ini.</li>
+          <li className="text-center text-sm text-slate-400 sm:text-left">
+            Belum ada pengeluaran pada periode ini.
+          </li>
         )}
         {slices.map((s) => {
           const pct = total ? Math.round((s.value / total) * 100) : 0;
           return (
             <li key={s.label} className="flex items-center gap-3">
-              <span
-                className="h-3 w-3 shrink-0 rounded-full"
-                style={{ background: categoryColor(s.label) }}
-              />
-              <span className="flex-1 truncate text-sm font-medium text-slate-700">{s.label}</span>
-              <span className="w-9 text-right text-sm text-slate-400">{pct}%</span>
-              <span className="w-28 text-right text-sm font-semibold text-slate-800">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: categoryColor(s.label) }} />
+              <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-700">{s.label}</span>
+              <span className="text-xs font-medium tabular-nums text-slate-400">{pct}%</span>
+              <span className="shrink-0 text-right text-sm font-semibold tabular-nums text-slate-800">
                 {formatRupiah(s.value)}
               </span>
             </li>

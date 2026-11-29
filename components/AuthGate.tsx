@@ -5,10 +5,13 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { isSupabaseConfigured } from "@/lib/supabase";
+import { DEMO_MODE } from "@/lib/demo";
+import { BrandMark } from "@/components/AppShell";
+import { Notice, inputClass } from "@/components/ui";
 
 function Centered({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-screen place-items-center bg-slate-50 px-4 py-10">
+    <div className="grid min-h-screen place-items-center px-4 py-10">
       <div className="w-full max-w-md">{children}</div>
     </div>
   );
@@ -34,14 +37,47 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable-key>`}
   );
 }
 
+function LoadingScreen() {
+  return (
+    <div className="grid min-h-screen place-items-center" role="status" aria-label="Memuat">
+      <div className="flex flex-col items-center gap-4">
+        <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-indigo-200 border-t-indigo-600" />
+        <p className="text-sm font-medium text-slate-400">Memuat…</p>
+      </div>
+    </div>
+  );
+}
+
+const FEATURES = [
+  "Catat pemasukan & pengeluaran dalam hitungan detik",
+  "Lihat ke mana uangmu pergi per kategori",
+  "Ekspor rekap ke Excel / Google Sheets",
+];
+
+function Decorations() {
+  return (
+    <>
+      <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/10" />
+      <div className="pointer-events-none absolute -bottom-28 -left-10 h-64 w-64 rounded-full bg-violet-400/20" />
+    </>
+  );
+}
+
 function LoginScreen() {
   const { signIn, signUp } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const switchMode = (next: "signin" | "signup") => {
+    setMode(next);
+    setError("");
+    setInfo("");
+  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -58,92 +94,164 @@ function LoginScreen() {
     if (res.info) setInfo(res.info);
   };
 
-  const inputClass =
-    "mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
+  const signin = mode === "signin";
 
   return (
-    <Centered>
-      <div className="mb-7 text-center">
-        <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/30">
-          <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
-            <path d="M3 7h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-            <path d="M16 12h2M3 7l11-3 2 3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">DompetKu</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          {mode === "signin" ? "Masuk untuk melihat keuanganmu" : "Buat akun baru"}
+    <div className="min-h-screen lg:grid lg:grid-cols-[1.05fr_1fr]">
+      {/* Panel merek (desktop) */}
+      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-700 p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <Decorations />
+        <div className="relative">
+          <BrandMark light />
+        </div>
+        <div className="relative max-w-md">
+          <h2 className="text-4xl font-bold leading-tight tracking-tight">
+            Catat, pantau, dan kendalikan keuanganmu.
+          </h2>
+          <ul className="mt-8 space-y-4">
+            {FEATURES.map((f) => (
+              <li key={f} className="flex items-start gap-3 text-indigo-50">
+                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/15 text-xs" aria-hidden>
+                  ✓
+                </span>
+                {f}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="relative text-sm text-indigo-200">
+          Data tersimpan aman dan hanya bisa diakses oleh akunmu sendiri.
         </p>
+      </aside>
+
+      {/* Form */}
+      <div className="flex min-h-screen flex-col lg:justify-center">
+        {/* Header HP */}
+        <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-700 px-6 pb-20 pt-10 text-white lg:hidden">
+          <Decorations />
+          <div className="relative">
+            <BrandMark light />
+            <h1 className="mt-8 text-[1.7rem] font-bold leading-tight tracking-tight">
+              {signin ? "Selamat datang kembali 👋" : "Buat akun baru"}
+            </h1>
+            <p className="mt-1.5 text-sm text-indigo-100">
+              {signin ? "Masuk untuk melihat keuanganmu." : "Mulai catat keuanganmu hari ini."}
+            </p>
+          </div>
+        </div>
+
+        <div className="relative -mt-12 flex-1 px-4 pb-10 lg:mt-0 lg:flex-none lg:px-12">
+          <div className="mx-auto w-full max-w-md">
+            <div className="mb-8 hidden lg:block">
+              <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+                {signin ? "Selamat datang kembali 👋" : "Buat akun baru"}
+              </h1>
+              <p className="mt-2 text-slate-500">
+                {signin ? "Masuk untuk melihat keuanganmu." : "Mulai catat keuanganmu hari ini."}
+              </p>
+            </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-8"
+            >
+              <div role="tablist" aria-label="Pilih aksi" className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+                {(
+                  [
+                    ["signin", "Masuk"],
+                    ["signup", "Daftar"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === value}
+                    onClick={() => switchMode(value)}
+                    className={`rounded-lg py-2.5 text-sm font-semibold transition ${
+                      mode === value ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <label htmlFor="email" className="mt-6 block text-sm font-semibold text-slate-700">
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="nama@email.com"
+                className={`mt-1.5 h-12 ${inputClass}`}
+              />
+
+              <label htmlFor="password" className="mt-4 block text-sm font-semibold text-slate-700">
+                Password
+              </label>
+              <div className="relative mt-1.5">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete={signin ? "current-password" : "new-password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="minimal 6 karakter"
+                  className={`h-12 pr-20 ${inputClass}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-pressed={showPassword}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                >
+                  {showPassword ? "Sembunyi" : "Lihat"}
+                </button>
+              </div>
+
+              {(error || info) && (
+                <div className="mt-4">
+                  {error && <Notice tone="error">{error}</Notice>}
+                  {info && <Notice tone="success">{info}</Notice>}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="mt-6 h-12 w-full rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-700 active:scale-[0.99] disabled:opacity-60"
+              >
+                {busy ? "Memproses…" : signin ? "Masuk" : "Daftar"}
+              </button>
+
+              <p className="mt-5 text-center text-sm text-slate-500">
+                {signin ? "Belum punya akun?" : "Sudah punya akun?"}{" "}
+                <button
+                  type="button"
+                  onClick={() => switchMode(signin ? "signup" : "signin")}
+                  className="font-semibold text-indigo-600 hover:text-indigo-700"
+                >
+                  {signin ? "Daftar di sini" : "Masuk di sini"}
+                </button>
+              </p>
+            </form>
+          </div>
+        </div>
       </div>
-
-      <form onSubmit={handleSubmit} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <label htmlFor="email" className="text-sm font-medium text-slate-700">
-          Email
-        </label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="nama@email.com"
-          className={inputClass}
-        />
-
-        <label htmlFor="password" className="mt-4 block text-sm font-medium text-slate-700">
-          Password
-        </label>
-        <input
-          id="password"
-          type="password"
-          autoComplete={mode === "signin" ? "current-password" : "new-password"}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="minimal 6 karakter"
-          className={inputClass}
-        />
-
-        {error && (
-          <p className="mt-4 rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-700">{error}</p>
-        )}
-        {info && (
-          <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-700">{info}</p>
-        )}
-
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-6 h-11 w-full rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-700 disabled:opacity-60"
-        >
-          {busy ? "Memproses…" : mode === "signin" ? "Masuk" : "Daftar"}
-        </button>
-      </form>
-
-      <p className="mt-5 text-center text-sm text-slate-500">
-        {mode === "signin" ? "Belum punya akun?" : "Sudah punya akun?"}{" "}
-        <button
-          type="button"
-          onClick={() => {
-            setMode((m) => (m === "signin" ? "signup" : "signin"));
-            setError("");
-            setInfo("");
-          }}
-          className="font-semibold text-indigo-600 hover:text-indigo-700"
-        >
-          {mode === "signin" ? "Daftar di sini" : "Masuk di sini"}
-        </button>
-      </p>
-    </Centered>
+    </div>
   );
 }
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
 
-  if (!isSupabaseConfigured) return <ConfigNotice />;
-  if (loading) {
-    return <p className="grid min-h-screen place-items-center text-sm text-slate-400">Memuat…</p>;
-  }
+  if (!isSupabaseConfigured && !DEMO_MODE) return <ConfigNotice />;
+  if (loading) return <LoadingScreen />;
   if (!user) return <LoginScreen />;
   return <>{children}</>;
 }
